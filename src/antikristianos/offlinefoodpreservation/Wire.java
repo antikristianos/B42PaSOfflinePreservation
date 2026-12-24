@@ -170,8 +170,15 @@ public final class Wire {
         // A bounded prefix avoids scanning all loaded food or the entire pending queue.
         // Removing just this prefix lets deferred work rotate behind other pending items.
         Map<Object,List<Food>> groups=new LinkedHashMap<>();
-        var it=FoodAuthority.dirty.entrySet().iterator();int remaining=packetBudget*rowBudget;
-        while(it.hasNext()&&remaining-->0){Food f=it.next().getValue().get();it.remove();if(f==null||FoodAuthority.personal(f))continue;
+        List<FoodAuthority.FoodRef> pending=new ArrayList<>();
+        synchronized(FoodAuthority.dirty){
+            var it=FoodAuthority.dirty.values().iterator();
+            long remaining=(long)packetBudget*rowBudget;
+            while(it.hasNext()&&remaining-->0){pending.add(it.next());it.remove();}
+        }
+        // No game, serialization or network callbacks under the queue lock.
+        for(var ref:pending){
+            Food f=ref.get();if(f==null||FoodAuthority.personal(f))continue;
             ItemContainer root=FoodAuthority.root(f.getContainer());
             groups.computeIfAbsent(root==null?f:root,k->new ArrayList<>()).add(f);
         }
@@ -193,6 +200,9 @@ public final class Wire {
                 if(root==null)root=new ItemContainer("floor",square,null);
                 List<Row> rows=new ArrayList<>(foods.size());
                 for(Food f:foods){FoodAuthority.settle(f);rows.add(new Row(f.getID(),FoodAuthority.snapshot(f)));}
+                // Settle may have requeued the same revision. Capture its identity before sending.
+                List<FoodAuthority.FoodRef> settled=new ArrayList<>(foods.size());
+                for(Food f:foods)settled.add(FoodAuthority.dirty.get(f.getID()));
                 sending.set(rows);
                 boolean delivered=true;
                 for(UdpConnection connection:recipients)if(!send(connection,root,primary))delivered=false;
@@ -201,7 +211,9 @@ public final class Wire {
                     Food f=foods.get(i);FoodAuthority.State s=FoodAuthority.state(f);FoodAuthority.Snapshot published=rows.get(i).state();
                     s.publishedAge=published.age();s.publishedAt=FoodAuthority.now();
                     // A newer change created while serializing must not be erased.
-                    if(s.revision==published.revision())FoodAuthority.dirty.remove(f.getID());
+                    FoodAuthority.FoodRef queued=settled.get(i);
+                    if(queued!=null&&queued.get()==f&&s.revision==published.revision())
+                        FoodAuthority.dirty.remove(f.getID(),queued);
                 }
                 FoodAuthority.packets++;FoodAuthority.rows+=rows.size();
                 complete=true;

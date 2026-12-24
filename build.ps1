@@ -17,10 +17,14 @@ foreach($expected in $configuration.Dependencies){
 $output=Join-Path $PSScriptRoot ('build/'+[Guid]::NewGuid().ToString('N'))
 $classes=Join-Path $output 'classes'
 [IO.Directory]::CreateDirectory($classes)|Out-Null
-$sources=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -File -Filter '*.java' | Sort-Object FullName | ForEach-Object FullName)
-$classpath=$dependencies -join [IO.Path]::PathSeparator
-& (Join-Path $JdkRoot 'bin/javac.exe') --release $configuration.JavaRelease -encoding UTF-8 -classpath $classpath -d $classes @sources
-if($LASTEXITCODE){throw 'Java compilation failed'}
+$sources=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -File -Filter '*.java' | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($PSScriptRoot.Length+1) })
+$javac=Join-Path (Resolve-Path -LiteralPath $JdkRoot).Path 'bin/javac.exe'
+$classpath=($dependencies | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }) -join [IO.Path]::PathSeparator
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    & $javac --release $configuration.JavaRelease -encoding UTF-8 -classpath $classpath -d $classes @sources
+    if($LASTEXITCODE){throw 'Java compilation failed'}
+} finally { Pop-Location }
 $resources=Join-Path $PSScriptRoot 'resources'
 if(Test-Path -LiteralPath $resources){
     foreach($file in Get-ChildItem -LiteralPath $resources -Recurse -File){
@@ -29,6 +33,10 @@ if(Test-Path -LiteralPath $resources){
         [IO.Directory]::CreateDirectory((Split-Path $target -Parent))|Out-Null
         Copy-Item -LiteralPath $file.FullName -Destination $target
     }
+}
+$aotLibrary='antikristianos/pzoptpreloader/native/windows/pzopt-aot.dll'
+if($configuration.Entries.Path -ccontains $aotLibrary){
+    & (Join-Path $PSScriptRoot 'tools/Build-AotBootstrap.ps1') -JdkRoot $JdkRoot -WorkRoot $output -Destination (Join-Path $classes $aotLibrary)
 }
 $actual=@(Get-ChildItem -LiteralPath $classes -Recurse -File)
 if($actual.Count -ne $configuration.Entries.Count){throw 'Rebuilt class/resource file list differs'}

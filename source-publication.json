@@ -3,16 +3,16 @@
   "Project": "B42PaSOfflinePreservation",
   "Repository": "antikristianos/B42PaSOfflinePreservation",
   "Branch": "wip",
-  "Tag": "wip-1.102",
-  "ModVersion": "1.6",
-  "CollectionVersion": "1.102",
+  "Tag": "wip-1.141",
+  "ModVersion": "1.6.1",
+  "CollectionVersion": "1.141",
   "WorkshopId": 3802764936,
   "WorkshopUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3802764936",
-  "UploadManifestSha256": "85475D820DB5830357B557617166E6F0E3D647E72BCD32513FB947872DEE6E3C",
+  "UploadManifestSha256": "87A3AA2031428B2CB5817493CC1EDEEFD234A87885FCA850F7310E87A6E12D45",
   "Artifact": {
     "Path": "mods/B42PaSOfflinePreservation_WIP/42.22/media/java/PlayerAndSavehouseOfflinePreservation.jar",
-    "Size": 118304,
-    "Sha256": "05B42C7063FA18C3B8AD1C8503CEFC9946671AEB60D56898789A0A94937A9FFC"
+    "Size": 120164,
+    "Sha256": "888F9EC023EFA7091962B5C5CE7FD1BCAB3FF07E010FCC5E325581CDC33068C5"
   },
   "AdditionalArtifacts": [],
   "Sources": [
@@ -23,28 +23,28 @@
     },
     {
       "Path": "MANIFEST.MF",
-      "Size": 156,
-      "Sha256": "DCE097E439EBE0E3F6237DC087792DBB948277D9BA1A69AFDF10708FCDF28433"
+      "Size": 164,
+      "Sha256": "CDDED8612377EEA939D2A87F4D8E60E60936C2CAF3C167BC844D0CEBB6DD7128"
     },
     {
       "Path": "README.md",
-      "Size": 1469,
-      "Sha256": "FA508623C99C9F29FD17FB2A854ADF5184F84E8DB85D5D7C964BC214861C46D4"
+      "Size": 1471,
+      "Sha256": "6D60E77A9B664BF7A9A72E07593EE96E6197AB1E93355C944949C3660E640F33"
     },
     {
       "Path": "build.json",
       "Size": 18721,
-      "Sha256": "EBBF20BF19BD17EB6772F8E81E67BFDABE6E56BEA5D28BB1FEA71D485FCE22FC"
+      "Sha256": "92ED14E907231011295D26DA340F5CE7CF13C9DF4A605AF40B9B1471E01E04AF"
     },
     {
       "Path": "build.ps1",
-      "Size": 2600,
-      "Sha256": "8389B7B0B5515387FA5D9B3989FED7C8629DA7762817C03AD266B69DE5B2B0FD"
+      "Size": 3103,
+      "Sha256": "16140C65089C32D82CE1CD8111BD33EC4CFA5D0D93BDDA5192D36C4A7D624EDF"
     },
     {
       "Path": "runtime/42.22/media/lua/shared/OFP/Bootstrap.lua",
-      "Size": 7726,
-      "Sha256": "D5E313637C1EAD4518EB87491B05D7DD89C2528A4C8675CE5BFF35837C31E842"
+      "Size": 7730,
+      "Sha256": "736DEEF6D6DB017C6BE587FE4BA86181B9965C925C102FCC0EA1C83FEB930B90"
     },
     {
       "Path": "runtime/42.22/media/lua/shared/Translate/EN/IG_UI.json",
@@ -53,8 +53,8 @@
     },
     {
       "Path": "runtime/42.22/mod.info",
-      "Size": 1196,
-      "Sha256": "170179D246ECCFD52FF052238BB631415BE20C36D72F4A8E5EC5F4D74A7A6C70"
+      "Size": 1198,
+      "Sha256": "CE37D2FB8DAA47C88F8C7C055AA4CBC41F92DCA4C48F0CCB262B744437172E39"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Access.java",
@@ -83,8 +83,8 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/FoodAuthority.java",
-      "Size": 20095,
-      "Sha256": "B8D033CB9B9AE8356D8BE74199A00F371D2B38EEB45A0CDB4AC7185A84734FB3"
+      "Size": 20942,
+      "Sha256": "5EB119478F5D200D7AACC837B107B40FBD22C8BEC9C65C27DCF00B13747B6B1F"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/GeneratorProtection.java",
@@ -123,8 +123,8 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Wire.java",
-      "Size": 13290,
-      "Sha256": "717E752471A3D6AE5ADC85AC0A6A1E95C7263CE00014DDA32EE1079F67C86CEB"
+      "Size": 13952,
+      "Sha256": "E858E5A9698D2FF715B8CD1FE5A7A0FB4FFE7B477B15A9AC70C1DC27A5EED285"
     }
   ]
 }
