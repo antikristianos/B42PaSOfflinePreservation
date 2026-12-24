@@ -11,7 +11,7 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Bridge.class",
       "Size": 1728,
-      "Sha256": "61110976F3B7272DD1046FD011B62645620338F7685C453DE75D5B9FEB403066"
+      "Sha256": "FA38CDB2283650CE3A83406D6BC6ED5AA5AAD34CD43899C7C19C278971A83F0A"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/ClientItems$Entry.class",
@@ -55,8 +55,8 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/FoodAuthority.class",
-      "Size": 21043,
-      "Sha256": "80A178F1EF619BE592CF088C807708E348CF513D0FC44E06C4DDC05327B8DCE6"
+      "Size": 21292,
+      "Sha256": "0776F016ED8DFC07317752FB5553A68B252CF051F22EFE3075BC5B167EBFFD3C"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/GeneratorProtection$Location.class",
@@ -81,7 +81,7 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Main.class",
       "Size": 702,
-      "Sha256": "6A2AB683D55735D3C37A078E9DBD44430D4AB107F5210AD0098FC40B343C97D8"
+      "Sha256": "E0905F3234ED0A6DBE6EB9158D7EA1F544AAC91A811249EC8F8247C69F51DAFA"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$AddHouse.class",
@@ -400,8 +400,8 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Profiles.class",
-      "Size": 5857,
-      "Sha256": "ED5060839434BBB2B952A42EDE6C4A82892682D1EB017C93BF723E6F0E5AA1E9"
+      "Size": 5835,
+      "Sha256": "C0D7F419F48713C53F737F5AD0FEDA0350CA0893704F5E761A680D05D54DA307"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/SafehouseExpansion$Bounds.class",
@@ -450,15 +450,15 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Wire.class",
-      "Size": 14660,
-      "Sha256": "D4939DCC6F8146368850EC9AB8504E717CFF4E224D64FB32290B5FA2CDE45EEC"
+      "Size": 15060,
+      "Sha256": "107DB3086824A62B48C620375A0236BCC748ED25712D49E4202FA4B7A6D91A97"
     }
   ],
   "Dependencies": [
     {
       "Path": "projectzomboid.jar",
-      "Size": 66254409,
-      "Sha256": "90C54B84EBC160AE053CBEFE30C7713826CA4FDB4934FDE53C9EBDE0FF9892F3"
+      "Size": 68781008,
+      "Sha256": "88987DF1947615122EF2E565F16EA61AD8C090E32107EFED7511416CA45E436F"
     },
     {
       "Path": "ZombieBuddy.jar",

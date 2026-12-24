@@ -21,14 +21,14 @@ import zombie.vehicles.BaseVehicle;
 
 /** All policy and elapsed-time computation lives here on the server. */
 public final class FoodAuthority {
-    public static final String VERSION="1.6", KEY="OfflineFoodPreservation", STAMP="OFP2";
+    public static final String VERSION="1.7", KEY="OfflineFoodPreservation", STAMP="OFP2";
     public static final int PROTOCOL=3;
     public static final float AGE_STEP=1f/60f, PUBLISH_STEP=5f/60f;
     static final HouseClocks houses=new HouseClocks();
-    static final WeakHashMap<Food,State> states=new WeakHashMap<>();
-    static final Map<Integer,FoodRef> items=new HashMap<>();
+    static final Map<Food,State> states=Collections.synchronizedMap(new WeakHashMap<>());
+    static final Map<Integer,FoodRef> items=new java.util.concurrent.ConcurrentHashMap<>();
     static final ReferenceQueue<Food> collected=new ReferenceQueue<>();
-    static final LinkedHashMap<Integer,FoodRef> dirty=new LinkedHashMap<>();
+    static final Map<Integer,FoodRef> dirty=Collections.synchronizedMap(new LinkedHashMap<>());
     static final WeakHashMap<BaseVehicle,int[]> vehicles=new WeakHashMap<>();
     static final ThreadLocal<int[]> positionOverride=new ThreadLocal<>();
     static final ThreadLocal<Integer> loading=ThreadLocal.withInitial(()->0), forcing=ThreadLocal.withInitial(()->0), applying=ThreadLocal.withInitial(()->0);
@@ -71,8 +71,14 @@ public final class FoodAuthority {
     public static void reset(){GeneratorProtection.locations.clear();states.clear();items.clear();ClientItems.reset();dirty.clear();vehicles.clear();epoch=System.currentTimeMillis();nextPulse=0;lastPulseWorld=Float.NaN;ready=false;}
     public static void observeHouse(zombie.iso.areas.SafeHouse house){if(server()&&ready)houses.observe(house,now());}
     public static void changedHouses(){if(server()&&ready)houses.refresh(now());else houses.refreshNeeded=true;}
+    // Vanilla dereferences the outer refrigeration appliance to read its power state.
+    // Keep both clocks intact until that object has been attached to the container.
+    static boolean detachedColdStorage(Food food){
+        ItemContainer c=food.getOutermostContainer();
+        return c!=null&&c.getParent()==null&&(c.isFridge()||c.isFreezer());
+    }
     public static boolean beforeAge(Food food){
-        if(server()&&loading.get()>0)return true;
+        if(server()&&(loading.get()>0||detachedColdStorage(food)))return true;
         if(personal(food))return false;
         if(client()){clientCalls++;Access.freezingOnly(food,now());return true;}
         if(!server())return false;
@@ -273,8 +279,16 @@ public final class FoodAuthority {
             Object stamp=food.getModData().rawget(STAMP);
             if(stamp instanceof KahluaTable table&&(long)ClockHistory.number(table.rawget("epoch"),0)==epoch)
                 state(food).revision=Math.max(1,(long)ClockHistory.number(table.rawget("revision"),1));
+            // Chunk deserialization is not a network transfer. A weak ID match may point
+            // to an unloaded chunk. Never settle or replace a live item on a loader thread.
+            if(GameServer.mainThread!=null&&Thread.currentThread()!=GameServer.mainThread)return;
             FoodRef known=items.get(food.getID());Food original=known==null?null:known.get();
-            if(loading.get()==0&&original!=null&&original!=food){settle(original);food.setAge(original.getAge());food.setLastAged(original.getLastAged());state(food).revision=state(original).revision;state(food).age=food.getAge();state(food).last=food.getLastAged();}
+            if(original!=null&&original!=food&&!detachedColdStorage(original)){
+                settle(original);
+                food.setAge(original.getAge());food.setLastAged(original.getLastAged());
+                State loaded=state(food);
+                loaded.revision=state(original).revision;loaded.age=food.getAge();loaded.last=food.getLastAged();
+            }
             if(profile.get()==0&&loading.get()==0)register(food);
         } else if(client()){
             Object raw=food.getModData().rawget(STAMP);
