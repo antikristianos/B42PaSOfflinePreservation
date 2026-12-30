@@ -11,7 +11,7 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Bridge.class",
       "Size": 1730,
-      "Sha256": "6534FFA92366338B35327F70BF83ECBEB072097649A3DCA6D36546AFAE32FA4D"
+      "Sha256": "3D1030FCA84BEC9427C0C2E8C1879D57E3FC7ADB3784B6C6696751C4079B16D1"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/ClientItems$Entry.class",
@@ -20,8 +20,8 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/ClientItems.class",
-      "Size": 8079,
-      "Sha256": "3E64E40E5916A8DD1B784D09A737399416E0C5A92963A2009972C89063895248"
+      "Size": 8210,
+      "Sha256": "AA9247255BACE256D58FA2EDDCA914676DB5F01E4DBD0A2F1F03EAF9F52E9A4F"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/ClockHistory$Values.class",
@@ -55,8 +55,8 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/FoodAuthority.class",
-      "Size": 21296,
-      "Sha256": "B54CEC4D6D3BA21771A426CD438E782F90E0B7BE67C33E447ADEF9B168D82B15"
+      "Size": 20709,
+      "Sha256": "39B3D1FDCFE88D1B1BACB81F8895A9BCB86785FB223DD25DE63EBE986FE7F629"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/GeneratorProtection$Location.class",
@@ -81,77 +81,77 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Main.class",
       "Size": 704,
-      "Sha256": "A926FB6E79BD3166C220BA2D9D50E028C5B82D177A00D30625E267E2838E16D9"
+      "Sha256": "AEC27335454CEF7510017930BC74B0B7D078994A56396B8EE1265AAFC33A9F9E"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$AddHouse.class",
       "Size": 805,
-      "Sha256": "041412BF6BBB350D5A782FA9BA407FAF6E703701ECE9CFA36BCD05A154E88646"
+      "Sha256": "A0C3C8AE1D2A70411C4CF4CE4AE7C04261B98A2B6C573075C42CEA97E59D99C4"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$AddItem.class",
       "Size": 1262,
-      "Sha256": "77ED8736415E0D629E4E0C2E91E4CB9202C0EFCB470FDCD1DEBFB186B9DE6D8A"
+      "Sha256": "CDCEB675C27597D6E7A87EC333281C3475185DF5047C42757D2565A88BDE7557"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$AddResident.class",
       "Size": 808,
-      "Sha256": "7623750829ECE58F727FF1D133549E609422C64F3B551963353AA414289D5673"
+      "Sha256": "377C8695F018214FA4FCE47FB19CB076CEB754CEDC0A8059EA6FB58E69AA3391"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Added.class",
-      "Size": 1213,
-      "Sha256": "97720AF278292F67D4899B8D234FE67C70414D5547DEB055F251013C54F05354"
+      "Size": 1307,
+      "Sha256": "5565A2827695756F1C7680F212D75D1B270527CAB9F679C2A03A8C113E14D528"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Age.class",
-      "Size": 1730,
-      "Sha256": "44A27255F86C273A3980B07BA1F5B3B5784CDEF8C55D342EBE94856FC7EB7AAB"
+      "Size": 1788,
+      "Sha256": "F9D1A5147047209CCBF5EFB0D077F1AC09A4795CDDDD8E1847473E3CECB46EE1"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$BeforeRemove.class",
       "Size": 1394,
-      "Sha256": "AF286552E1C546FD30E91705AB47A489CF2CA90E749378CD3B4551E4DB8D9229"
+      "Sha256": "F836F93B7BB4CD64C984AA14C77B4108E1E7F230979501D0CEF28D377E66DD0A"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClearContainer.class",
       "Size": 1021,
-      "Sha256": "A32B0E2ABB8A4FD0A52F21321D67DE7426950483DA393C5C0F152893A5882F82"
+      "Sha256": "40A6AC317EEFB198B8D61A0F06B0494EEA8E66546242690D21E4C640F0135B01"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientAge.class",
-      "Size": 1297,
-      "Sha256": "D5302DE6035E0249F198DB18D1B6D7B0C908B03BDCA03C62274FA285A11C77CF"
+      "Size": 1300,
+      "Sha256": "EC1DC27B22A868373E3DC2AD5EF1818C84C1B557AF7330AFBD35F308EC90DE3A"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientAutoAge.class",
-      "Size": 1132,
-      "Sha256": "B82DC6D87A0353C9A8A823DD94D85C335541513916473F0A279CB2C725C8C829"
+      "Size": 1135,
+      "Sha256": "75FD66B7B20752A49532EF0B3BC93121E84BC58BA2D6576C8B83F051691012F4"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientCopyAge.class",
-      "Size": 1294,
-      "Sha256": "25B8500CEC435B175F8AEC58DB1C1B68AFB8B19BEAF219CC9AA9C2E7730FBC29"
+      "Size": 1297,
+      "Sha256": "1EE23E9F1310CD686517F592FA49CE9F97DF597F389BF79E3E4177D81CCC61A3"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientInheritAge.class",
-      "Size": 1310,
-      "Sha256": "897F95F47C79FC93403E923BAEB92F1F59B2CF71F31DC9D590E4433813F1A3F4"
+      "Size": 1313,
+      "Sha256": "5921D3928AD22329A1E3B84DA9E8480C0058E9793CCA95F60AAC16A554299C67"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientOlderAge.class",
-      "Size": 1307,
-      "Sha256": "E6AEF5E4CA7C201B61DCBB7B8DECFAEE7A8F25F46143AFD353DD378C7C2866DF"
+      "Size": 1310,
+      "Sha256": "76B9E2B55B64AB66D01BEAF373E3899F498166B77CC96D51267238C3E9928069"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientSetAge.class",
       "Size": 1281,
-      "Sha256": "FEE79E4214DAF3511CE7EA6F36632374A2E124428A9247125672BF6EBAF0B0EB"
+      "Sha256": "B207C8D44B318CBB9AF300D5C3AC08EA70F38D0E2B7EBD24F271D41734096B47"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ClientSetLast.class",
       "Size": 1288,
-      "Sha256": "6CF5E488362F4C61C9961FC82C80F18EBCD37412226E84A17460EDCB8E4E0D5A"
+      "Sha256": "04BC0BF02662F022541CD38555F41E68CA43D538C949EC0E7C894F74009A0B07"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Condition.class",
@@ -161,32 +161,32 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Connect.class",
       "Size": 1124,
-      "Sha256": "C75C1FCE43DB66C80F3ACB692335F472501BC65C9E4820960DE719C89B6DDE62"
+      "Sha256": "34065F8A6D95EB14F46C8A8C32DCB8706A105710CF84236D196924A3078CA3EA"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ContainerLoad.class",
-      "Size": 1842,
-      "Sha256": "6FF24B0C2B142C240845FCBAA98D040793CA84F168BA0B434DE9EF16FED8AEE5"
+      "Size": 2111,
+      "Sha256": "B462874C70BFB12AE39854A06801A204E75B5B82D0B41C74D8B5203D86E3EF64"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$DirectRemove.class",
       "Size": 1207,
-      "Sha256": "FA495B707CAC059B260C89BCF8492EAFF99FC24A128B43A2E859047317268414"
+      "Sha256": "D086033267A5E08AF27F05AE332AC36E871834AB3225CEF88515C26360BC802A"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Disconnect.class",
       "Size": 1070,
-      "Sha256": "71262BF59AE2ED241376E96094BCDFB3C6DC26829F7E1769873D498BC8945006"
+      "Sha256": "15DF832334BAFA4EE2404CCD3B6C15D4A1057D7A14A32C10E1C4F386A5148438"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Eat.class",
-      "Size": 1202,
-      "Sha256": "EB717751E5EBD8F92C109DAB8CEC4BAA89AB5A7331113FF2FEC7A33634E9A27F"
+      "Size": 1205,
+      "Sha256": "052138B91C8C8B0D669F4717D76E73346F9888DE7AB65F58F228EC3B5863E5A8"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$EmptyContainer.class",
       "Size": 1030,
-      "Sha256": "6A84FB9276C511B50B0C78DD623F3EAB6178F9556541DF19F82302B2E1C9E1E5"
+      "Sha256": "DF7AC140E0AD9170CD0FD105AF79DE42E2C11BE37A6F7EF4D39733410F266B8A"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ExpandedHouseSync.class",
@@ -196,12 +196,12 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$FoodLoad.class",
       "Size": 1194,
-      "Sha256": "4985A53A7703A340F18006E0EDB1E215E8484D6FCE8277725D1CC3CBB971E8DA"
+      "Sha256": "C19C912107560C325D28169A9D06DDF90987E843AFF22C99AA88F75D98B80F5B"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$FoodSave.class",
       "Size": 1198,
-      "Sha256": "3A0E4B19ABB94F2F9740605F8DB79A7DA8EBA6700E4EBD179A3FAA6879388173"
+      "Sha256": "A91E8D7B8F7A890772A744A2429CB76EF954EFC650AF1F8FBC234D88CF1CAC56"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Generator.class",
@@ -241,32 +241,32 @@
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$HouseBoundsH.class",
       "Size": 1007,
-      "Sha256": "1563F0D3F60804629B81BF133CCA4637ABAEE57F16A815DB688A399838B990FE"
+      "Sha256": "28FF415C400F0F8C80D8B183C95CDF2462F6052415B20AF97AFFB3482763AB74"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$HouseBoundsW.class",
       "Size": 1007,
-      "Sha256": "591AAAB162B62C85A26FB4E67E0A4BCD46C2B4306D3F188543C7532EC61FF4EB"
+      "Sha256": "866FEDB0356C4EFF10062599B9D9E9015A324FE5FFFBFCF8A3B4310FC8836920"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$HouseBoundsX.class",
       "Size": 1007,
-      "Sha256": "65A51F55CA4A4B1001F5D13ADC4D5BEFE80F68576FBF63FB08964D4B2BD50CE4"
+      "Sha256": "51B2EF00E92DDAB2BB974968DE9367E0F59A4B641954F95C79C42F01A436E9AB"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$HouseBoundsY.class",
       "Size": 1007,
-      "Sha256": "36C5BEF1BAA8A4B19522C7A572A97A10B0875E74E0B444974E10D214D23DECD4"
+      "Sha256": "3FCD9BFED4EB881033763BF43EEE64620DF5E0086420248B14BB9A01BBB3BFDC"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Occupancy.class",
       "Size": 1016,
-      "Sha256": "B919CC03219C4F7EDB0ADB740D7AE77DE38165C25347FCEA4057E2A21BA0A6FE"
+      "Sha256": "92E98C01DB3F0A6C8B08A12D5BC05C7B17A8A88888003BD8C7F15EBC7F5E7481"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Owner.class",
       "Size": 795,
-      "Sha256": "98C4E8402785D14D849C2472639B3C3CB36726EF0ACE2D58492F09C7352B6FD7"
+      "Sha256": "6CF43DB0DDB3ACB09B75F619B5B09974DB37DFD5B236937A92B35F93D6991FA3"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$PlayerBuildingSquares.class",
@@ -280,128 +280,123 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$PlayerLoad.class",
-      "Size": 1703,
-      "Sha256": "AE281757251EC1759FE23E0F67EDBEEF2E0983A6E5777CF0D8B9C2CAE58AD674"
-    },
-    {
-      "Path": "antikristianos/offlinefoodpreservation/Patches$PlayerSave.class",
-      "Size": 1206,
-      "Sha256": "A34CE57AD2D97E9302D933DCA64C0FCF2A218213668C14D233A5229E9F9BB7AE"
+      "Size": 1609,
+      "Sha256": "D04DB226876363C5D77A3ED4080E07A4367D1C4D40B5C8C1D2D27C6AEBC29BFD"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ProfileDescriptor.class",
       "Size": 1916,
-      "Sha256": "DF478F1F9337DA17D71B8AB03BA348763CE2197752A4DD11B43D997175EDC035"
+      "Sha256": "20D4BC8E34DCD9950DEF97967699818226869F5DCD6AA04C5875BE8F6DEA6180"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ProfileEvents.class",
       "Size": 1042,
-      "Sha256": "34A2788E47B9F10C28F614590564FAF4393E294B664648E89BDF2352048AFEF9"
+      "Sha256": "CD901866649A981AE250A43C7AF499A66140B2175B12AA06169169DF7559B2DD"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ProfileParse.class",
       "Size": 1096,
-      "Sha256": "DD443737467F97C18E060011B85F2390903A62EF401810E34E6130F5792B3050"
+      "Sha256": "0DEF0BD7F288555D0BC98F0F7C762683F3889C265B47B90C3713B503BC0D974D"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ProfileWrite.class",
       "Size": 1450,
-      "Sha256": "559729A561757842605028E8D1818B3F6D612EC5149BFD25F25FB9A04A19314E"
+      "Sha256": "0C89E80B5039B1A1C19A1164CC2BFA1273357C7CDAD6E0A137BF5E1D47EFC705"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveAllByType.class",
       "Size": 1660,
-      "Sha256": "00509418040F33B6C9A8C301C3AFD9A25A96CC2D57940C0B85B6E3B91C67055F"
+      "Sha256": "99ED63F4D9852885F9CD31CC0AA2A9F5EA56E2DE7EBC8DF5DA42BB4D97EA10D0"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveByName.class",
       "Size": 1755,
-      "Sha256": "C0079351068417CC610BE571E52A21145878417CB0D36275644BB0D7F72B0FC7"
+      "Sha256": "D685FADB3CF91E01715618EDE2D38CBCADDED2E6B445A25EFB691018DE44AC92"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveByType.class",
       "Size": 1221,
-      "Sha256": "093DBDFA75FAB02DDD9B2C0CDEBCE828A57A79E8492F38A2D7AF802528B8880C"
+      "Sha256": "3AE0C41176CB897160E06C4B07E7CB5D4E82DECE277852529D73C7C0082F8105"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveHouse.class",
       "Size": 814,
-      "Sha256": "DB9A4070823D172839F6682809C476A8882F02463ADE00B837346ABEE2330F2D"
+      "Sha256": "965E179D2316DFC1CD924992ADF2C11689999DA7A228253320B9A43E035D05E1"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveItem.class",
       "Size": 1170,
-      "Sha256": "1DBA735CF9E3B775EC0B5A16307DDB49C1000406471F5C22D89DDF1C9B892A1C"
+      "Sha256": "01CEA6CE5687ABE8920C990F0ADF179C06EB18F46FF9ECE7FAE9C63144634BD1"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveOne.class",
       "Size": 1349,
-      "Sha256": "0F58EAEA4D978F07A084633A062B6F52F9DE6B31F12CEB2652C3391B50EEEC6F"
+      "Sha256": "8D9AED237AB59EB12A5F0934F751A7A937452FA75B8F66A85365B5EB0F7DB660"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$RemoveResident.class",
       "Size": 817,
-      "Sha256": "9211E7DAB6511448751E1CFE1DCB1178EA3EA93E64047EBFEA9FECA7535D62AA"
+      "Sha256": "CACACB29E366643C1754F060F6FECBA3D759CCE156B656F5DEFCB4A77DD3CC05"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$ReplaceContents.class",
       "Size": 1330,
-      "Sha256": "24ADE6E2988E2E687D95741A98EDDACBFA526E0115E65FEA4AB133AD8EB74480"
+      "Sha256": "B0B30DDCEE4DF93ABC284FC7267C506B42CF192A399F1063A0AF819A84834BDF"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Residents.class",
       "Size": 805,
-      "Sha256": "BF1839620AD150CAB9884190B041A902903E11F2569CEDE3783D5D5DA4CAAC4F"
+      "Sha256": "49383ADCF43237E2825C14050A7FA849CE297553FC4B7DBBFA0FB80482659849"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$SetContainer.class",
-      "Size": 1640,
-      "Sha256": "7155301D56C58838ABAA22BC3828B18160963AF182EB7F644ABC4D5F0BEBB70B"
+      "Size": 1759,
+      "Sha256": "D5C0C21EBAC769E3AE8EC3327C79AE0233376EF9B308BAC20E2728E522D91B66"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$StatsClient.class",
       "Size": 1197,
-      "Sha256": "A23560C0A375FB5059FF8E9A6BEC6E0C08DE905DF9DDE49FE834882CECB8716C"
+      "Sha256": "1B4F6C8E3E43BBBC4C180EF7C3CA19CA1944DD84B8E4A1E4B763B842FE50D6FF"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$StatsParse.class",
       "Size": 1190,
-      "Sha256": "1EFFD32247C83652313D3AA7CEFEDE7FFBCC25603F584D7C4533974BC1E1E474"
+      "Sha256": "818AA0683BCB08D26B4D7DCF5462CBF9B79D0DA220659010A1F1D396AA74E2B9"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$StatsServer.class",
       "Size": 1378,
-      "Sha256": "7EF1CBAA048EB3621831A6774D85607E3DCD0E1D75C41F2F6F2AEE56D2580E92"
+      "Sha256": "8776F984ADE6DD5035915F02FE6372B68F1F48595E0DB48FE94ED990096C7A83"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$StatsSet.class",
       "Size": 1360,
-      "Sha256": "DA3C567E06CA515119DA3CB57A31390C40FBE5965D6C88C0904BCE381BEA51E2"
+      "Sha256": "59EE847E0CB38B966DAE35CB6D8D2701CD6B4968FA5562EEACB753DD33ECDFFA"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$StatsWrite.class",
       "Size": 1150,
-      "Sha256": "496736DD43AB9351C2C7441C649031A5327789E91A0378D6E793D22600DF6145"
+      "Sha256": "106427FC6C82AD97B47269AFA2381EE2394EB549412BCC95AA6B17C6377E3BA8"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$Vehicle.class",
       "Size": 998,
-      "Sha256": "A2435C278F7B4A061B0B243F79338E233A3658CE3F2D3893D72ED52DC78C714A"
+      "Sha256": "B03CB08CC3B6353234180BF94D555DA680500E5965226228ED2D91DAB28D6D85"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches$WorldItem.class",
       "Size": 1767,
-      "Sha256": "BFFC013BC1E667A8F650A6009879B469CF5532EB22DB99E9175B096AB4B83BE8"
+      "Sha256": "62DD4A60D8293FEACD1C2C6151A4DA8B64022F9C228DF707C182D42EDC9A3682"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Patches.class",
-      "Size": 5788,
-      "Sha256": "AE747CC7243EDEE9FCA83335BEFB9760F5313124200C2E65E5A8E0F69574FB82"
+      "Size": 5702,
+      "Sha256": "5318FC12D24705971E7563D25C012AB15521C3618916FB97985A1E74D9920460"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Profiles.class",
-      "Size": 5835,
-      "Sha256": "C0D7F419F48713C53F737F5AD0FEDA0350CA0893704F5E761A680D05D54DA307"
+      "Size": 7018,
+      "Sha256": "1908D9E4590FC991B26501A9E5E4C84F2FADE7FC3604BC9EB60074509F60DAEF"
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/SafehouseExpansion$Bounds.class",
@@ -450,8 +445,8 @@
     },
     {
       "Path": "antikristianos/offlinefoodpreservation/Wire.class",
-      "Size": 15060,
-      "Sha256": "107DB3086824A62B48C620375A0236BCC748ED25712D49E4202FA4B7A6D91A97"
+      "Size": 16020,
+      "Sha256": "1F418F1B1E0F073078E4D7A5D6179AE0C8FBE805E46D7F87535D9C0D121E7137"
     }
   ],
   "Dependencies": [

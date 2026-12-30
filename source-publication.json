@@ -3,16 +3,16 @@
   "Project": "B42PaSOfflinePreservation",
   "Repository": "antikristianos/B42PaSOfflinePreservation",
   "Branch": "wip",
-  "Tag": "wip-1.141",
-  "ModVersion": "1.6.1",
-  "CollectionVersion": "1.141",
+  "Tag": "wip-1.146",
+  "ModVersion": "1.7.1",
+  "CollectionVersion": "1.146",
   "WorkshopId": 3802764936,
   "WorkshopUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3802764936",
-  "UploadManifestSha256": "87A3AA2031428B2CB5817493CC1EDEEFD234A87885FCA850F7310E87A6E12D45",
+  "UploadManifestSha256": "E0932974619C6F64E475EA133EDA0785D7699EE127C3C22B8D93847104BE0969",
   "Artifact": {
     "Path": "mods/B42PaSOfflinePreservation_WIP/42.22/media/java/PlayerAndSavehouseOfflinePreservation.jar",
-    "Size": 120164,
-    "Sha256": "888F9EC023EFA7091962B5C5CE7FD1BCAB3FF07E010FCC5E325581CDC33068C5"
+    "Size": 118863,
+    "Sha256": "4D5FEC2D81F64EE25C021234E1390998C6CD6D9B4078C41A601C6203A2B5C770"
   },
   "AdditionalArtifacts": [],
   "Sources": [
@@ -24,17 +24,17 @@
     {
       "Path": "MANIFEST.MF",
       "Size": 164,
-      "Sha256": "CDDED8612377EEA939D2A87F4D8E60E60936C2CAF3C167BC844D0CEBB6DD7128"
+      "Sha256": "B995C9465E1CD7ED40B132FCDCFB987E9B33BAB9B51EE9AB670F67B2A6CA936A"
     },
     {
       "Path": "README.md",
-      "Size": 1471,
-      "Sha256": "6D60E77A9B664BF7A9A72E07593EE96E6197AB1E93355C944949C3660E640F33"
+      "Size": 1294,
+      "Sha256": "1129772DFF2A2DD946E95BB0643EA105F58946B9C75547C442811E82AA6D5D79"
     },
     {
       "Path": "build.json",
-      "Size": 18721,
-      "Sha256": "92ED14E907231011295D26DA340F5CE7CF13C9DF4A605AF40B9B1471E01E04AF"
+      "Size": 18519,
+      "Sha256": "5B3CDE40074861DE8206D28183EFAF44839311882F8B46AE42772544A6C157E4"
     },
     {
       "Path": "build.ps1",
@@ -44,7 +44,7 @@
     {
       "Path": "runtime/42.22/media/lua/shared/OFP/Bootstrap.lua",
       "Size": 7730,
-      "Sha256": "736DEEF6D6DB017C6BE587FE4BA86181B9965C925C102FCC0EA1C83FEB930B90"
+      "Sha256": "5850F50CCE3ED799A3B7D6CF520948EB51BAE26FF1148DC3DBD777DA08E83D7D"
     },
     {
       "Path": "runtime/42.22/media/lua/shared/Translate/EN/IG_UI.json",
@@ -54,7 +54,7 @@
     {
       "Path": "runtime/42.22/mod.info",
       "Size": 1198,
-      "Sha256": "CE37D2FB8DAA47C88F8C7C055AA4CBC41F92DCA4C48F0CCB262B744437172E39"
+      "Sha256": "6D998B24FD21E90D567687DE2CF94F042651E601C5227FAC0CC33F6B6727FA6E"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Access.java",
@@ -68,8 +68,8 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/ClientItems.java",
-      "Size": 6302,
-      "Sha256": "DE0C6881036587C2B7312014D1FEA87F5A831DBE6AD359C2A664E3DD26C66BE6"
+      "Size": 6539,
+      "Sha256": "7A6C00F116A4621059CC27F0C78F8F3438CC48D7103AC6B10DC16595ADBCFBAB"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/ClockHistory.java",
@@ -83,8 +83,8 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/FoodAuthority.java",
-      "Size": 20942,
-      "Sha256": "5EB119478F5D200D7AACC837B107B40FBD22C8BEC9C65C27DCF00B13747B6B1F"
+      "Size": 21022,
+      "Sha256": "B2891F15B0529E35E18295BDED19AD4334C6D2E4ECF221048FFC9E3F13CDC561"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/GeneratorProtection.java",
@@ -103,13 +103,13 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Patches.java",
-      "Size": 21728,
-      "Sha256": "D2FB0B17F4CB8622F54C38071483FFAC2A27883D90AC9A95F5D198B1A86C3744"
+      "Size": 22071,
+      "Sha256": "7BCB6EB2E2AF1DACD7636135A1CB59DCF9AA9AF3ED3AD4159FC390AE7FB5EB18"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Profiles.java",
-      "Size": 4141,
-      "Sha256": "01F3828F9197E32CCA96AC8E4D6126E441950F606D02F39CEC496B9ED85E7870"
+      "Size": 4615,
+      "Sha256": "2B2CCDAA81167D4DAA2125DCC0207DD07555F29849E3E0F9FA4CACE1B2DA4325"
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/SafehouseExpansion.java",
@@ -123,8 +123,8 @@
     },
     {
       "Path": "src/antikristianos/offlinefoodpreservation/Wire.java",
-      "Size": 13952,
-      "Sha256": "E858E5A9698D2FF715B8CD1FE5A7A0FB4FFE7B477B15A9AC70C1DC27A5EED285"
+      "Size": 15378,
+      "Sha256": "A910ECF1180018A953F1CB3A178C8CF72BFBCFB00680D7633C9E5BB0EF1C9797"
     }
   ]
 }

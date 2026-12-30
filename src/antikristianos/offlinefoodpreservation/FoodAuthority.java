@@ -21,7 +21,7 @@ import zombie.vehicles.BaseVehicle;
 
 /** All policy and elapsed-time computation lives here on the server. */
 public final class FoodAuthority {
-    public static final String VERSION="1.6.1", KEY="OfflineFoodPreservation", STAMP="OFP2";
+    public static final String VERSION="1.7.1", STAMP="OFP2";
     public static final int PROTOCOL=3;
     public static final float AGE_STEP=1f/60f, PUBLISH_STEP=5f/60f;
     static final HouseClocks houses=new HouseClocks();
@@ -60,7 +60,7 @@ public final class FoodAuthority {
     public static boolean client(){return supported&&GameClient.client;}
     public static float now(){return (float)GameTime.getInstance().getWorldAgeHours();}
     static State state(Food f){return states.computeIfAbsent(f,State::new);}
-    static void register(Food f){if(profile.get()>0||personal(f))return;if(client()){ClientItems.register(f);return;}FoodRef ref=items.get(f.getID());if(ref==null||ref.get()!=f)items.put(f.getID(),new FoodRef(f));}
+    static void register(Food f){if(profile.get()>0||nativeAging(f))return;if(client()){ClientItems.register(f);return;}FoodRef ref=items.get(f.getID());if(ref==null||ref.get()!=f)items.put(f.getID(),new FoodRef(f));}
     public static void initialize(KahluaTable data){
         if(!server())return;
         double schema=ClockHistory.number(data.rawget("schema"),1);
@@ -77,12 +77,10 @@ public final class FoodAuthority {
         ItemContainer c=food.getOutermostContainer();
         return c!=null&&c.getParent()==null&&(c.isFridge()||c.isFreezer());
     }
-    public static boolean beforeAge(Food food){
+    public static boolean beforeStorageAge(Food food){
         if(server()&&(loading.get()>0||detachedColdStorage(food)))return true;
-        if(personal(food))return false;
         if(client()){clientCalls++;Access.freezingOnly(food,now());return true;}
         if(!server())return false;
-        if(loading.get()>0)return true;
         if(food.isRotten()) {
             // Only Vanilla's configured age-based removal still needs a terminal age clock.
             float time=now(),from=food.getLastAged();
@@ -120,7 +118,7 @@ public final class FoodAuthority {
         return false;
     }
     public static void afterAge(Food food,boolean skipped){
-        if(!server()||skipped||loading.get()>0||personal(food))return;
+        if(!server()||skipped||loading.get()>0||nativeAging(food))return;
         State s=states.get(food);
         if(food.isRotten()&&(s==null||s.terminal))return;
         if(s==null)s=state(food);
@@ -145,7 +143,7 @@ public final class FoodAuthority {
         return Math.max(0,to-from-pause);
     }
     static void changed(Food food,boolean urgent){
-        if(!food.canAge()||personal(food))return;
+        if(nativeAging(food)||!food.canAge())return;
         State s=state(food);boolean alreadyRotten=s.terminal&&food.isRotten();s.terminal=food.isRotten();
         if(s.age!=food.getAge()||s.last!=food.getLastAged()){
             boolean boundary=(s.age<food.getOffAge())!=(food.getAge()<food.getOffAge())||(s.age<food.getOffAgeMax())!=(food.getAge()<food.getOffAgeMax());
@@ -166,7 +164,7 @@ public final class FoodAuthority {
     static IsoGridSquare storageSquare(ItemContainer root){
         if(root==null)return null;
         IsoObject parent=root.getParent();
-        if(parent instanceof IsoGameCharacter||parent instanceof IsoDeadBody||root.isCorpse())return null;
+        if(parent instanceof IsoGameCharacter||corpseRoot(root))return null;
         InventoryItem bag=root.getContainingItem();
         if(bag!=null&&bag.getWorldItem()!=null)return bag.getWorldItem().getSquare();
         if("floor".equals(root.getType()))return null;
@@ -175,8 +173,29 @@ public final class FoodAuthority {
     static IsoPlayer owner(Food food){ItemContainer c=root(food.getContainer());return c!=null&&c.getParent() instanceof IsoPlayer p?p:null;}
     public static boolean personal(InventoryItem item){return item!=null&&personal(item.getContainer());}
     public static boolean personal(ItemContainer container){ItemContainer outer=root(container);return outer!=null&&outer.getParent() instanceof IsoPlayer;}
-    static void releasePersonal(Food food){
-        ClientItems.discard(food);items.remove(food.getID());dirty.remove(food.getID());states.remove(food);
+    // Membership follows the outermost bag. The type can precede attachment
+    // during loading, and an animal corpse can have a different type.
+    static boolean corpseRoot(ItemContainer outer){
+        return outer!=null&&(outer.getParent() instanceof IsoDeadBody
+                || outer.getType()!=null&&outer.isCorpse());
+    }
+    static boolean nativeRoot(ItemContainer outer){
+        return outer!=null&&(outer.getParent() instanceof IsoPlayer||corpseRoot(outer));
+    }
+    public static boolean nativeAging(InventoryItem item){
+        return item!=null&&nativeRoot(root(item.getContainer()));
+    }
+    static void releaseToVanilla(Food food){
+        if(client())ClientItems.discard(food);
+        if(server()){
+            // A reloaded object can share an ID with a newer pending instance.
+            int id=food.getID();
+            FoodRef indexed=items.get(id);
+            if(indexed!=null&&indexed.get()==food)items.remove(id,indexed);
+            FoodRef pending=dirty.get(id);
+            if(pending!=null&&pending.get()==food)dirty.remove(id,pending);
+            states.remove(food);
+        }
         if(food.hasModData())food.getModData().rawset(STAMP,null);
     }
     static void walk(ItemContainer root,Consumer<Food> action){
@@ -189,49 +208,27 @@ public final class FoodAuthority {
     }
     public static void loadEnter(){loading.set(loading.get()+1);}
     public static void loadExit(){loading.set(Math.max(0,loading.get()-1));}
-    public static void playerLoaded(IsoPlayer player){
-        if((!server()&&!client())||player.isDead())return;
-        Object saved=player.getModData().rawget(KEY);
-        double checkpoint=saved instanceof KahluaTable table?ClockHistory.number(table.rawget("lastOnline"),Double.NaN):Double.NaN;
-        float time=now();
-        double offline=Double.isFinite(checkpoint)?Math.max(0,time-checkpoint):0;
-        walk(player.getInventory(),food->{
-            // Profile preparation is the login boundary. Age and the freezing clock stay intact.
-            if(server()){
-                float last=food.getLastAged();
-                food.setLastAged(!Double.isFinite(checkpoint)||!Float.isFinite(last)||last<0?time:(float)Math.min(time,last+offline));
-            }
-            releasePersonal(food);
-        });
-        checkpoint(player,time);
-    }
-    static void checkpoint(IsoPlayer player,float time){
-        Object old=player.getModData().rawget(KEY);KahluaTable data=old instanceof KahluaTable t?t:LuaManager.platform.newTable();
-        data.rawset("schema",2.0);data.rawset("lastOnline",(double)time);player.getModData().rawset(KEY,data);
-    }
-    public static void playerSaving(IsoPlayer player){
-        if((!server()&&!client())||loading.get()>0||player.isDead())return;
-        if(server()&&profile.get()==0&&GameServer.IDToPlayerMap.get(player.getOnlineID())!=player)return;
-        // Persist the native end-of-online state, including food in closed nested bags.
-        // Preparing an already corrected login profile must not settle/advance its contents.
-        if(profile.get()==0)walk(player.getInventory(),food->{food.updateAge(false);releasePersonal(food);});
-        checkpoint(player,now());
+    // Block storage hooks before Food.load can see a not-yet-attached bag or item.
+    public static boolean enterContainerLoad(ItemContainer container){
+        if(loading.get()==0&&!nativeRoot(root(container)))return false;
+        loadEnter();return true;
     }
     public static void playerConnected(){
         if(!server()||!ready)return;
         changedHouses();
     }
     public static boolean beforeMove(InventoryItem item,ItemContainer target){
-        if(personal(item)){
-            if(server()&&ready&&loading.get()==0&&item.getContainer()!=target&&!personal(target)){
+        if(!(item instanceof Food||item instanceof InventoryContainer)||!activeServer()||loading.get()>0||item.getContainer()==target)return false;
+        if(nativeAging(item)){
+            // Settle only a direct hand-off to world storage, never a removal or an internal move.
+            if(target!=null&&!nativeRoot(root(target))){
                 if(item instanceof Food food)food.updateAge(false);
                 else if(item instanceof InventoryContainer bag)walk(bag.getInventory(),food->food.updateAge(false));
             }
             return false;
         }
-        if(!server()||!ready||loading.get()>0||item.getContainer()==target)return false;
         if(item.getContainer()==null&&item.getWorldItem()==null){
-            if(item instanceof Food f){if(!state(f).transferred)return false;}
+            if(item instanceof Food f){State s=states.get(f);if(s==null||!s.transferred)return false;}
             else if(item instanceof InventoryContainer bag){boolean[] moved={false};walk(bag.getInventory(),f->{State s=states.get(f);if(s!=null&&s.transferred)moved[0]=true;});if(!moved[0])return false;}
             else return false;
         }
@@ -239,10 +236,14 @@ public final class FoodAuthority {
         if(item instanceof Food f)moving.accept(f);else if(item instanceof InventoryContainer bag)walk(bag.getInventory(),moving);
         return true;
     }
+    public static boolean internalMove(InventoryItem item,ItemContainer target){
+        return !(item instanceof Food||item instanceof InventoryContainer)||loading.get()>0
+            || nativeAging(item)&&(target==null||nativeRoot(root(target)));
+    }
     public static void afterMove(InventoryItem item,boolean settled){
-        if(loading.get()>0)return;
+        if(!(item instanceof Food||item instanceof InventoryContainer)||loading.get()>0)return;
         Consumer<Food> update=f->{
-            if(personal(f)){releasePersonal(f);return;}
+            if(nativeAging(f)){releaseToVanilla(f);return;}
             if(!client())register(f);
             if(server()&&ready){State s=state(f);if(settled||s.transferred)f.setLastAged(now());if(item.getContainer()!=null||item.getWorldItem()!=null)s.transferred=false;s.knownLocation=false;s.root=null;changed(f,true);}
             else if(client())ClientItems.moved(f);
@@ -250,8 +251,8 @@ public final class FoodAuthority {
         if(item instanceof Food f)update.accept(f);else if(item instanceof InventoryContainer bag)walk(bag.getInventory(),update);
     }
     public static void containerLoaded(ItemContainer container){
-        if(loading.get()>0)return;
-        walk(container,f->{if(personal(f)){releasePersonal(f);return;}register(f);if(client())applyPending(f);});
+        if(loading.get()>0||nativeRoot(root(container)))return;
+        walk(container,f->{register(f);if(client())applyPending(f);});
     }
     public static void vehicleMoved(BaseVehicle vehicle){
         if(!server()||!ready)return;
@@ -266,15 +267,18 @@ public final class FoodAuthority {
         old[0]=x;old[1]=y;
     }
     public static void fullSave(Food food){
-        if(personal(food))return;
-        if(!server()||!ready||loading.get()>0)return;
+        if(!activeServer()||loading.get()>0||preparingProfile()||nativeAging(food))return;
         if(food.getContainer()!=null||food.getWorldItem()!=null)settle(food);
         changed(food,false);State s=state(food);
         KahluaTable stamp=LuaManager.platform.newTable();stamp.rawset("epoch",(double)epoch);stamp.rawset("revision",(double)s.revision);
         food.getModData().rawset(STAMP,stamp);
     }
     public static void fullLoad(Food food){
-        if(loading.get()>0)return;
+        if(loading.get()>0||nativeAging(food)){
+            // A pending storage row must not follow the item back out of a native inventory.
+            if(client()&&!ClientItems.entries.isEmpty())ClientItems.discard(food);
+            return;
+        }
         if(server()){
             Object stamp=food.getModData().rawget(STAMP);
             if(stamp instanceof KahluaTable table&&(long)ClockHistory.number(table.rawget("epoch"),0)==epoch)
@@ -283,7 +287,7 @@ public final class FoodAuthority {
             // to an unloaded chunk. Never settle or replace a live item on a loader thread.
             if(GameServer.mainThread!=null&&Thread.currentThread()!=GameServer.mainThread)return;
             FoodRef known=items.get(food.getID());Food original=known==null?null:known.get();
-            if(original!=null&&original!=food&&!detachedColdStorage(original)){
+            if(original!=null&&original!=food&&!nativeAging(original)&&!detachedColdStorage(original)){
                 settle(original);
                 food.setAge(original.getAge());food.setLastAged(original.getLastAged());
                 State loaded=state(food);
@@ -292,7 +296,7 @@ public final class FoodAuthority {
             if(profile.get()==0&&loading.get()==0)register(food);
         } else if(client()){
             Object raw=food.getModData().rawget(STAMP);
-            // Personal full-item data has no storage-authority stamp. Do not replay a late
+            // Native full-item data has no storage-authority stamp. Do not replay a late
             // storage snapshot while its container/owner is still being deserialized.
             if(!(raw instanceof KahluaTable stamp)){ClientItems.discard(food);return;}
             register(food);
@@ -304,14 +308,14 @@ public final class FoodAuthority {
     static void receive(int id,Snapshot row,Food food){ClientItems.receive(id,row,food);}
     static void applyPending(Food food){ClientItems.applyPending(food);}
     static void apply(Food food,Snapshot row){
-        if(personal(food))return;
+        if(nativeAging(food))return;
         ClientItems.stamp(food,row);
         boolean boundary=(food.getAge()<food.getOffAge())!=(row.age()<food.getOffAge())||(food.getAge()<food.getOffAgeMax())!=(row.age()<food.getOffAgeMax());
         applying.set(applying.get()+1);try{food.setAge(row.age());food.setLastAged(row.last());}finally{applying.set(applying.get()-1);}
         ItemContainer c=food.getContainer();if(c!=null)c.setDrawDirty(true);
         if(boundary)zombie.Lua.LuaEventManager.triggerEvent("OnContainerUpdate",food);
     }
-    public static boolean rejectClientAge(InventoryItem item){return client()&&!personal(item)&&applying.get()==0&&loading.get()==0;}
+    public static boolean rejectClientAge(InventoryItem item){return client()&&!nativeAging(item)&&applying.get()==0&&loading.get()==0;}
     public static void pulse(){
         if(!server()||!ready)return;
         long tick=System.nanoTime();if(tick<nextPulse)return;nextPulse=tick+250_000_000L;

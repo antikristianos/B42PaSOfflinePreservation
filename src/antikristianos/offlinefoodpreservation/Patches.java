@@ -43,16 +43,22 @@ public final class Patches {
     public static final class GeneratorReceive {@Patch.OnExit public static void exit(@Patch.This zombie.iso.objects.IsoGenerator generator,@Patch.Argument(0) ByteBufferReader buffer,@Patch.Argument(1) UdpConnection connection){GeneratorProtection.received(generator);}}
     @Patch(className="zombie.inventory.types.Food",methodName="updateAge",warmUp=true,strictMatch=true)
     public static final class Age {
-        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(value=0,readOnly=false) boolean send,@Patch.Local("skip") boolean skip){if(FoodAuthority.server()&&!FoodAuthority.personal(food))send=false;skip=FoodAuthority.beforeAge(food);return skip;}
+        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(value=0,readOnly=false) boolean send,@Patch.Local("skip") boolean skip){
+            // Let Vanilla run unchanged and bypass the storage exit hook as well.
+            if(FoodAuthority.nativeAging(food)){skip=true;return FoodAuthority.preparingProfile();}
+            if(FoodAuthority.server())send=false;
+            skip=FoodAuthority.beforeStorageAge(food);
+            return skip;
+        }
         @Patch.OnExit public static void exit(@Patch.This Food food,@Patch.Argument(0) boolean send,@Patch.Local("skip") boolean skip){FoodAuthority.afterAge(food,skip);}
     }
     @Patch(className="zombie.inventory.types.Food",methodName="updateAge",warmUp=true,strictMatch=true)
     public static final class ClientAge {
-        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food){if(!FoodAuthority.client()||FoodAuthority.personal(food))return false;Access.freezingOnly(food,FoodAuthority.now());FoodAuthority.clientCalls++;return true;}
+        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food){if(!FoodAuthority.client()||FoodAuthority.nativeAging(food))return false;Access.freezingOnly(food,FoodAuthority.now());FoodAuthority.clientCalls++;return true;}
     }
     @Patch(className="zombie.inventory.types.Food",methodName="setAutoAge",warmUp=true,strictMatch=true)
     public static final class ClientAutoAge {
-        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food){return FoodAuthority.client()&&!FoodAuthority.personal(food);}
+        @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food){return FoodAuthority.client()&&!FoodAuthority.nativeAging(food);}
     }
     @Patch(className="zombie.inventory.InventoryItem",methodName="setAge",warmUp=true,strictMatch=true)
     public static final class ClientSetAge {
@@ -73,21 +79,28 @@ public final class Patches {
     @Patch(className="zombie.characters.IsoPlayer",methodName="load",warmUp=true,strictMatch=true)
     public static final class PlayerLoad {
         @Patch.OnEnter public static void enter(@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Argument(2) boolean net){FoodAuthority.loadEnter();}
-        @Patch.OnExit(onThrowable=Throwable.class) public static void exit(@Patch.This IsoPlayer player,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Argument(2) boolean net,@Patch.Thrown Throwable error){FoodAuthority.loadExit();if(error==null)FoodAuthority.playerLoaded(player);}
-    }
-    @Patch(className="zombie.characters.IsoPlayer",methodName="save",warmUp=true,strictMatch=true)
-    public static final class PlayerSave {
-        @Patch.OnEnter public static void enter(@Patch.This IsoPlayer player,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) boolean net){FoodAuthority.playerSaving(player);}
+        @Patch.OnExit(onThrowable=Throwable.class) public static void exit(@Patch.This IsoPlayer player,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Argument(2) boolean net,@Patch.Thrown Throwable error){FoodAuthority.loadExit();}
     }
     @Patch(className="zombie.inventory.ItemContainer",methodName="load",warmUp=true,strictMatch=true)
     public static final class ContainerLoad {
-        @Patch.OnEnter public static void enter(@Patch.This ItemContainer c,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version){ClientItems.beginLoad(c);}
-        @Patch.OnExit(onThrowable=Throwable.class) public static void exit(@Patch.This ItemContainer c,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Thrown Throwable error){try{if(error==null)FoodAuthority.containerLoaded(c);}finally{ClientItems.endLoad();}}
+        @Patch.OnEnter public static void enter(@Patch.This ItemContainer c,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Local("guarded") boolean guarded){
+            guarded=FoodAuthority.enterContainerLoad(c);
+            if(!guarded)ClientItems.beginLoad(c);
+        }
+        @Patch.OnExit(onThrowable=Throwable.class) public static void exit(@Patch.This ItemContainer c,@Patch.Argument(0) ByteBuffer buffer,@Patch.Argument(1) int version,@Patch.Thrown Throwable error,@Patch.Local("guarded") boolean guarded){
+            if(guarded)FoodAuthority.loadExit();
+            else try{if(error==null)FoodAuthority.containerLoaded(c);}finally{ClientItems.endLoad();}
+        }
     }
     @Patch(className="zombie.inventory.InventoryItem",methodName="setContainer",warmUp=true,strictMatch=true)
     public static final class SetContainer {
-        @Patch.OnEnter public static void enter(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target,@Patch.Local("settled") boolean settled){settled=FoodAuthority.beforeMove(item,target);}
-        @Patch.OnExit public static void exit(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target,@Patch.Local("settled") boolean settled){FoodAuthority.afterMove(item,settled);}
+        @Patch.OnEnter public static void enter(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target,@Patch.Local("settled") boolean settled,@Patch.Local("skipMove") boolean skipMove){
+            skipMove=FoodAuthority.internalMove(item,target);
+            if(!skipMove)settled=FoodAuthority.beforeMove(item,target);
+        }
+        @Patch.OnExit public static void exit(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target,@Patch.Local("settled") boolean settled,@Patch.Local("skipMove") boolean skipMove){
+            if(!skipMove)FoodAuthority.afterMove(item,settled);
+        }
     }
     @Patch(className="zombie.inventory.InventoryItem",methodName="OnBeforeRemoveFromContainer",warmUp=true,strictMatch=true)
     public static final class BeforeRemove {
@@ -137,7 +150,7 @@ public final class Patches {
     }
     @Patch(className="zombie.inventory.InventoryItem",methodName="OnAddedToContainer",warmUp=true,strictMatch=true)
     public static final class Added {
-        @Patch.OnExit public static void exit(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target){FoodAuthority.afterMove(item,false);}
+        @Patch.OnExit public static void exit(@Patch.This InventoryItem item,@Patch.Argument(0) ItemContainer target){if(!FoodAuthority.nativeAging(item))FoodAuthority.afterMove(item,false);}
     }
     @Patch(className="zombie.inventory.InventoryItem",methodName="setWorldItem",warmUp=true,strictMatch=true)
     public static final class WorldItem {
@@ -179,7 +192,7 @@ public final class Patches {
     @Patch(className="zombie.vehicles.BaseVehicle",methodName="update",warmUp=true,strictMatch=true)
     public static final class Vehicle {@Patch.OnExit public static void exit(@Patch.This BaseVehicle vehicle){FoodAuthority.vehicleMoved(vehicle);}}
     @Patch(className="zombie.characters.IsoGameCharacter",methodName="Eat",warmUp=true)
-    public static final class Eat {@Patch.OnEnter public static void enter(@Patch.Argument(0) InventoryItem item){if(FoodAuthority.server()&&item instanceof Food food&&!FoodAuthority.personal(food))FoodAuthority.settle(food);}}
+    public static final class Eat {@Patch.OnEnter public static void enter(@Patch.Argument(0) InventoryItem item){if(FoodAuthority.server()&&item instanceof Food food&&!FoodAuthority.nativeAging(food))FoodAuthority.settle(food);}}
     @Patch(className="zombie.network.packets.ItemStatsPacket",methodName="setData",warmUp=true,strictMatch=true)
     public static final class StatsSet {
         @Patch.OnEnter public static void enter(@Patch.Argument(0) Object[] args){Wire.prepare(args);}
@@ -201,11 +214,11 @@ public final class Patches {
     @Patch(className="zombie.network.packets.connection.LoadPlayerProfilePacket",methodName="parse",warmUp=true,strictMatch=true)
     public static final class ProfileParse {@Patch.OnExit public static void exit(@Patch.Argument(0) ByteBufferReader b,@Patch.Argument(1) IConnection c){Profiles.parse(b,c);}}
     @Patch(className="zombie.inventory.types.Food",methodName="copyAgeFrom",warmUp=true,strictMatch=true)
-    public static final class ClientCopyAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) Food source){return FoodAuthority.client()&&!FoodAuthority.personal(food);}}
+    public static final class ClientCopyAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) Food source){return FoodAuthority.client()&&!FoodAuthority.nativeAging(food);}}
     @Patch(className="zombie.inventory.types.Food",methodName="inheritFoodAgeFrom",warmUp=true,strictMatch=true)
-    public static final class ClientInheritAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) InventoryItem source){return FoodAuthority.client()&&!FoodAuthority.personal(food);}}
+    public static final class ClientInheritAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) InventoryItem source){return FoodAuthority.client()&&!FoodAuthority.nativeAging(food);}}
     @Patch(className="zombie.inventory.types.Food",methodName="inheritOlderFoodAge",warmUp=true,strictMatch=true)
-    public static final class ClientOlderAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) InventoryItem source){return FoodAuthority.client()&&!FoodAuthority.personal(food);}}
+    public static final class ClientOlderAge {@Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.This Food food,@Patch.Argument(0) InventoryItem source){return FoodAuthority.client()&&!FoodAuthority.nativeAging(food);}}
     @Patch(className="zombie.Lua.LuaEventManager",methodName="triggerEvent",warmUp=true)
     public static final class ProfileEvents {
         @Patch.OnEnter(skipOn=true) public static boolean enter(@Patch.Argument(0) String event){

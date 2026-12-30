@@ -10,6 +10,15 @@ import zombie.network.*;
 
 public final class Profiles {
     static final Map<Object,byte[]> prepared=Collections.synchronizedMap(new WeakHashMap<>());
+    // The saved Age is authoritative. Only restart Vanilla's elapsed-time clock.
+    static void resumeFoodAging(IsoPlayer player){
+        if(!FoodAuthority.preparingProfile()||player.isDead())return;
+        float now=FoodAuthority.now();
+        FoodAuthority.walk(player.getInventory(),food->{
+            food.setLastAged(now);
+            if(food.hasModData())food.getModData().rawset(FoodAuthority.STAMP,null);
+        });
+    }
     public static void prepare(Object packet){
         if(!FoodAuthority.server()||!Boolean.TRUE.equals(Access.get(packet,"isExist"))||Boolean.TRUE.equals(Access.get(packet,"isDead")))return;
         byte[] input=(byte[])Access.get(packet,"buffer");if(input==null||prepared.get(packet)==input)return;
@@ -18,6 +27,7 @@ public final class Profiles {
         try{
             player=new IsoPlayer(IsoWorld.instance.currentCell,new zombie.characters.SurvivorDesc(false),0,0,0);
             player.load(ByteBuffer.wrap(input),(int)Access.get(packet,"worldVersion"));player.remote=true;
+            resumeFoodAging(player);
             int size=Math.max(65536,input.length+65536);ByteBuffer output;
             while(true){output=ByteBuffer.allocate(size);try{player.save(output);break;}catch(BufferOverflowException e){if(size>=64*1024*1024)throw e;size*=2;}}
             byte[] corrected=Arrays.copyOf(output.array(),output.position());Access.set(packet,"buffer",corrected);Access.set(packet,"worldVersion",IsoWorld.getWorldVersion());prepared.put(packet,corrected);
