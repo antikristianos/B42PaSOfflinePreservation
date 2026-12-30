@@ -24,6 +24,12 @@ public final class Wire {
     static {try{applyStats=ItemStatsPacket.class.getDeclaredMethod("applyItemStats",InventoryItem.class);applyStats.setAccessible(true);}catch(ReflectiveOperationException e){throw new ExceptionInInitializerError(e);}}
     static boolean foodPacket(Object packet){return Boolean.TRUE.equals(Access.get(packet,"isFood"));}
     static ItemContainer container(Object packet){return ((ContainerID)Access.get(packet,"containerId")).getContainer();}
+    // Even an unresolved corpse address must not seed pending age rows.
+    static boolean corpsePacket(Object packet){
+        ContainerID id=(ContainerID)Access.get(packet,"containerId");
+        return id!=null&&(id.getContainerType()==ContainerID.ContainerType.DeadBody
+                || FoodAuthority.corpseRoot(FoodAuthority.root(id.getContainer())));
+    }
     static Food find(ItemContainer root,int id){
         var ref=FoodAuthority.items.get(id);Food f=FoodAuthority.client()?ClientItems.find(root,id):ref==null?null:ref.get();
         if(f!=null&&f.getID()==id&&FoodAuthority.root(f.getContainer())==FoodAuthority.root(root))return f;
@@ -35,11 +41,11 @@ public final class Wire {
         if(values.length!=2||!(values[1] instanceof InventoryItem item))return;
         ItemContainer root=FoodAuthority.root(item.getContainer());
         // Native setData resolves the supplied container before our exit advice runs.
-        if(root!=null&&!"floor".equals(root.getType()))values[0]=root;
+        if(root!=null&&!FoodAuthority.corpseRoot(root)&&!"floor".equals(root.getType()))values[0]=root;
     }
     public static void setData(Object packet,Object[] values){
         payloads.remove(packet);
-        if(values.length!=2||!(values[1] instanceof Food food)||FoodAuthority.personal(food))return;
+        if(values.length!=2||!(values[1] instanceof Food food)||FoodAuthority.nativeAging(food))return;
         if(FoodAuthority.server()){
             FoodAuthority.settle(food);
             List<Row> batch=sending.get();payloads.put(packet,batch==null?List.of(new Row(food.getID(),FoodAuthority.snapshot(food))):batch);
@@ -47,11 +53,13 @@ public final class Wire {
     }
     public static void write(Object packet,ByteBufferWriter b){
         if(!foodPacket(packet))return;
+        // Protocol 3 always carries a header, even on a native-only food packet.
+        if(corpsePacket(packet)||FoodAuthority.personal(container(packet))){writeRows(b,List.of());return;}
         List<Row> rows=FoodAuthority.server()?payloads.get(packet):null;
         // Forwarded client packets must obtain their age from the server object.
         if(FoodAuthority.server()&&(rows==null||rows.isEmpty())){
             Food f=find(container(packet),(int)Access.get(packet,"id"));
-            if(f!=null&&!FoodAuthority.personal(f)){FoodAuthority.settle(f);rows=List.of(new Row(f.getID(),FoodAuthority.snapshot(f)));}
+            if(f!=null&&!FoodAuthority.nativeAging(f)){FoodAuthority.settle(f);rows=List.of(new Row(f.getID(),FoodAuthority.snapshot(f)));}
         }
         writeRows(b,rows==null?List.of():rows);
     }
@@ -81,7 +89,7 @@ public final class Wire {
     }
     static void applyStats(Object packet,InventoryItem food){try{applyStats.invoke(packet,food);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}}
     public static boolean processClient(Object packet){
-        if(!FoodAuthority.client())return false;
+        if(!FoodAuthority.client()||corpsePacket(packet))return false;
         if(!foodPacket(packet)){
             ItemContainer root=container(packet);int id=(int)Access.get(packet,"id");
             if(root==null||root.getItemWithID(id)!=null)return false;
@@ -95,7 +103,7 @@ public final class Wire {
         return true;
     }
     public static boolean processServer(Object packet,UdpConnection connection){
-        if(!FoodAuthority.server())return false;
+        if(!FoodAuthority.server()||corpsePacket(packet))return false;
         ItemContainer container=container(packet);int id=(int)Access.get(packet,"id");
         InventoryItem item=foodPacket(packet)?find(container,id):container==null?null:container.getItemWithIDRecursiv(id);
         if(item==null)return foodPacket(packet);
@@ -128,7 +136,10 @@ public final class Wire {
         return true;
     }
     static void retry(List<Food> foods){
-        for(Food food:foods)FoodAuthority.dirty.putIfAbsent(food.getID(),new FoodAuthority.FoodRef(food));
+        for(Food food:foods){
+            if(FoodAuthority.nativeAging(food))FoodAuthority.releaseToVanilla(food);
+            else FoodAuthority.dirty.putIfAbsent(food.getID(),new FoodAuthority.FoodRef(food));
+        }
     }
     static void sendFailure(Exception failure){
         long time=System.nanoTime();
@@ -164,6 +175,11 @@ public final class Wire {
             square=root.getContainingItem().getWorldItem().getSquare();
         return square;
     }
+    static boolean stillInStorage(ItemContainer root,List<Food> foods){
+        if(FoodAuthority.nativeRoot(root))return false;
+        for(Food food:foods)if(FoodAuthority.root(food.getContainer())!=root)return false;
+        return true;
+    }
     static void flush(int packetBudget,int rowBudget){
         if(FoodAuthority.dirty.isEmpty()||packetBudget<=0||rowBudget<=0)return;
         rowBudget=Math.min(rowBudget,MAX_ROWS);
@@ -178,8 +194,10 @@ public final class Wire {
         }
         // No game, serialization or network callbacks under the queue lock.
         for(var ref:pending){
-            Food f=ref.get();if(f==null||FoodAuthority.personal(f))continue;
+            Food f=ref.get();if(f==null)continue;
             ItemContainer root=FoodAuthority.root(f.getContainer());
+            // Containers can change owners without setContainer on each item.
+            if(FoodAuthority.nativeRoot(root)){FoodAuthority.releaseToVanilla(f);continue;}
             groups.computeIfAbsent(root==null?f:root,k->new ArrayList<>()).add(f);
         }
         int attempted=0;
@@ -189,7 +207,8 @@ public final class Wire {
             boolean complete=false;
             try{
                 ItemContainer root=group.getKey() instanceof ItemContainer c?c:null;Food primary=foods.get(0);
-                if(GameServer.udpEngine==null)continue;
+                // A previous send can move an entire bag after the groups were built.
+                if(GameServer.udpEngine==null||!stillInStorage(root,foods))continue;
                 List<UdpConnection> recipients=new ArrayList<>();
                 IsoGridSquare square=square(root,primary);if(square==null)continue;
                 // World-storage recipients only; personal inventories never enter this queue.
@@ -197,7 +216,7 @@ public final class Wire {
                 for(UdpConnection connection:GameServer.udpEngine.connections)
                     if(connection.isFullyConnected()&&connection.isRelevantTo(square.getX(),square.getY()))recipients.add(connection);
                 if(recipients.isEmpty()){complete=true;continue;}
-                if(root==null)root=new ItemContainer("floor",square,null);
+                ItemContainer address=root==null?new ItemContainer("floor",square,null):root;
                 List<Row> rows=new ArrayList<>(foods.size());
                 for(Food f:foods){FoodAuthority.settle(f);rows.add(new Row(f.getID(),FoodAuthority.snapshot(f)));}
                 // Settle may have requeued the same revision. Capture its identity before sending.
@@ -205,8 +224,11 @@ public final class Wire {
                 for(Food f:foods)settled.add(FoodAuthority.dirty.get(f.getID()));
                 sending.set(rows);
                 boolean delivered=true;
-                for(UdpConnection connection:recipients)if(!send(connection,root,primary))delivered=false;
-                if(!delivered)continue;
+                for(UdpConnection connection:recipients){
+                    if(!stillInStorage(root,foods)){delivered=false;break;}
+                    if(!send(connection,address,primary))delivered=false;
+                }
+                if(!delivered||!stillInStorage(root,foods))continue;
                 for(int i=0;i<foods.size();i++){
                     Food f=foods.get(i);FoodAuthority.State s=FoodAuthority.state(f);FoodAuthority.Snapshot published=rows.get(i).state();
                     s.publishedAge=published.age();s.publishedAt=FoodAuthority.now();
